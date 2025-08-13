@@ -6,6 +6,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ClassesFormValues } from '../type';
 import { FieldProps } from 'formik';
+import CourseDropdown from './CourseDropdown';
 
 interface ScheduleClassFormProps {
   initialValues: ClassesFormValues;
@@ -44,12 +45,7 @@ const ScheduleClassForm: React.FC<ScheduleClassFormProps> = ({
           <Form className="w-full grid grid-cols-1 md:grid-cols-2 gap-6  dark:text-gray-300">
             {/* Course ID */}
             <div className="col-span-1">
-              <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Course ID</label>
-              <Field
-                name="course"
-                className="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-md px-3 py-2 shadow-sm focus:ring-2 outline-none focus:ring-brand-500 focus:border-brand-500"
-                placeholder="Enter Course ID"
-              />
+              <CourseDropdown/>
               <ErrorMessage name="course" component="div" className="text-red-500 text-sm mt-1" />
             </div>
 

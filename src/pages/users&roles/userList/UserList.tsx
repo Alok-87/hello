@@ -35,12 +35,18 @@ const UserList = () => {
     navigate(`/admin/users/edit/${id}`)
   }
 
-  const handleApplyFilters = (filters: { status?: string; course?: string; date?: string }) => {
-    // Build query string
+const handleApplyFilters = (filters: { role?: string }) => {
+  if (!filters.role) {
+    // Role not selected -> fetch all users
+    dispatch(getAllUsers());
+  } else {
+    // Role selected -> fetch with query
     const query = new URLSearchParams(filters as Record<string, string>).toString();
-    console.log(query)
-    // dispatch(getAllAnnouncement(query)); // getAllAnnouncement should accept query string
-  };
+    dispatch(getAllUsers(query));
+  }
+};
+
+
 
   return (
     <div className="p-4 sm:p-6">

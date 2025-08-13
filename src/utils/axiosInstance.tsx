@@ -3,7 +3,7 @@ import axios from 'axios';
 const token = localStorage.getItem('token');
 // Create Axios instance
 const axiosInstance = axios.create({
-  baseURL: 'https://back.volcanicclasses.org',  
+  baseURL: 'http://localhost:5000',   
    headers: {
     Authorization: `Bearer ${token}`
   }

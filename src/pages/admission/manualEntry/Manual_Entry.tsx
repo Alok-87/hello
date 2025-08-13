@@ -14,6 +14,8 @@ import { createAdmissionInquiries } from '../../../redux/slices/admission';
 import { AdmissionFormValues } from './types';
 import { AdmissionStatus } from './types';
 import { useNavigate } from 'react-router';
+import CourseDropdown from '../components/CourseDropdown';
+
 
 const AdmissionForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -69,7 +71,7 @@ const AdmissionForm: React.FC = () => {
             type="text"
             name="name"
             placeholder="Full Name"
-           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.name}
@@ -86,7 +88,7 @@ const AdmissionForm: React.FC = () => {
               type="number"
               name="phone"
               placeholder="Phone Number"
-             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.phone || ''}
@@ -102,7 +104,8 @@ const AdmissionForm: React.FC = () => {
               type="email"
               name="email"
               placeholder="Email Address"
-             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
+              onChange={formik.handleChange}  // This was missing
               onBlur={formik.handleBlur}
               value={formik.values.email}
             />
@@ -114,18 +117,19 @@ const AdmissionForm: React.FC = () => {
 
         <div>
           <LabelWithIcon icon={MdSchool} text="Interested Course" />
-          <input
-            type="text"
+          <CourseDropdown
             name="courseInterest"
-            placeholder="Interested Course"
-             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
-            onBlur={formik.handleBlur}
             value={formik.values.courseInterest}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
           />
           {formik.touched.courseInterest && formik.errors.courseInterest && (
-            <div className="text-red-500 dark:text-red-400 text-sm">{formik.errors.courseInterest}</div>
+            <div className="text-red-500 dark:text-red-400 text-sm">
+              {formik.errors.courseInterest}
+            </div>
           )}
         </div>
+
 
         <div>
           <LabelWithIcon icon={MdMessage} text="Message (Optional)" />
