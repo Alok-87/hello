@@ -56,7 +56,6 @@
 
 // export default EditClass;
 
-import React from "react";
 
 const EditClass = () => 
 {

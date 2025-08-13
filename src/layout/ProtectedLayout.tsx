@@ -1,12 +1,9 @@
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { RootState } from '../features/store';
+import React from 'react'
 
-const ProtectedLayout: React.FC = () => {
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+const ProtectedLayout = () => {
+  return (
+    <div>ProtectedLayout</div>
+  )
+}
 
-  return isAuthenticated ? <Outlet /> : <Navigate to="/signin" replace />;
-};
-
-export default ProtectedLayout;
+export default ProtectedLayout
