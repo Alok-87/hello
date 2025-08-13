@@ -51,7 +51,7 @@ const ScheduleClassForm: React.FC<ScheduleClassFormProps> = ({
 
             {/* Instructor ID */}
             <div className="col-span-1">
-              <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Instructor ID</label>
+              <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Instructor Name</label>
               <Field
                 name="instructor"
                 className="mt-1 block w-full border border-gray-300 dark:border-gray-600 outline-none dark:bg-gray-700 rounded-md px-3 py-2 shadow-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
