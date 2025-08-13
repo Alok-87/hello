@@ -69,7 +69,7 @@ const AdmissionForm: React.FC = () => {
             type="text"
             name="name"
             placeholder="Full Name"
-            className="w-full px-4 py-2  rounded-md outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-700"
+           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.name}
@@ -86,7 +86,7 @@ const AdmissionForm: React.FC = () => {
               type="number"
               name="phone"
               placeholder="Phone Number"
-              className="w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-700"
+             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.phone || ''}
@@ -102,7 +102,7 @@ const AdmissionForm: React.FC = () => {
               type="email"
               name="email"
               placeholder="Email Address"
-              className="w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-700"
+             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
               onBlur={formik.handleBlur}
               value={formik.values.email}
             />
@@ -118,7 +118,7 @@ const AdmissionForm: React.FC = () => {
             type="text"
             name="courseInterest"
             placeholder="Interested Course"
-            className="w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-700"
+             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
             onBlur={formik.handleBlur}
             value={formik.values.courseInterest}
           />
@@ -132,7 +132,7 @@ const AdmissionForm: React.FC = () => {
           <textarea
             name="message"
             placeholder="Message (Optional)"
-           className="w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-700"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.message}
@@ -143,7 +143,7 @@ const AdmissionForm: React.FC = () => {
           <LabelWithIcon icon={MdPendingActions} text="Status" />
           <select
             name="status"
-           className="w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-700"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:ring-brand-500 dark:bg-gray-700 dark:text-white"
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             value={formik.values.status}
