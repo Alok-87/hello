@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../../redux/store';
 import { createAnnouncement } from '../../../redux/slices/announcement';
 import { useNavigate } from 'react-router';
+import toast from 'react-hot-toast';
 
 
 const CreateAnnouncements = () => {
@@ -13,6 +14,7 @@ const CreateAnnouncements = () => {
     const response  = await dispatch(createAnnouncement(values)); 
     if(createAnnouncement.fulfilled.match(response))
     {
+      toast.success("Announcement Create Successfully")
       navigate("/announcements")
     }
   };

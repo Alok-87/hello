@@ -6,6 +6,7 @@ import { getCourseById, updateCourse } from '../../../redux/slices/course';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch } from '../../../redux/store';
 import { RootState } from '../../../redux/store';
+import toast from 'react-hot-toast';
 
 
 
@@ -34,6 +35,7 @@ const CourseEdit = () => {
   const handleUpdate = async (values: CourseFormValues) => {
     const result = await dispatch(updateCourse({ id: id as string, courseData: values }));
     if (updateCourse.fulfilled.match(result)) {
+      toast.success("Course Edit Successfully")
       navigate("/course/list")
     }
   };

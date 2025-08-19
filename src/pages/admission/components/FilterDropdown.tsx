@@ -4,20 +4,18 @@ import { FiFilter } from "react-icons/fi";
 
 interface FilterDropdownProps {
   courses?: string[];
-  onApply: (filters: { status?: string; course?: string; date?: string }) => void;
+  onApply: (filters: { status?: string; course?: string;  }) => void;
 }
 
-const FilterDropdown: React.FC<FilterDropdownProps> = ({ courses = [], onApply }) => {
+const FilterDropdown: React.FC<FilterDropdownProps> = ({ onApply }) => {
   const [tempStatus, setTempStatus] = useState("");
   const [tempCourse, setTempCourse] = useState("");
-  const [tempDate, setTempDate] = useState("");
   const [showFilter, setShowFilter] = useState(false);
 
   const handleApply = () => {
     onApply({
       status: tempStatus || undefined,
       course: tempCourse || undefined,
-      date: tempDate || undefined,
     });
     setShowFilter(false);
   };
@@ -51,32 +49,22 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({ courses = [], onApply }
           </div>
 
           {/* Course */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Course</label>
+         <div>
+            <label className="block text-sm font-medium mb-1">Course Type</label>
             <select
               value={tempCourse}
               onChange={(e) => setTempCourse(e.target.value)}
               className="w-full border rounded px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
             >
               <option value="">All</option>
-              {courses.map((course) => (
-                <option key={course} value={course}>
-                  {course}
-                </option>
-              ))}
+              <option value="online">Online</option>
+              <option value="offline">Offline</option>
+              <option value="hybrid">Hydbrid</option>
             </select>
           </div>
 
-          {/* Date */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Date</label>
-            <input
-              type="date"
-              value={tempDate}
-              onChange={(e) => setTempDate(e.target.value)}
-              className="w-full border rounded px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
-          </div>
+
+        
 
           {/* Buttons */}
           <div className="flex justify-end gap-2 pt-2">
@@ -84,7 +72,6 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({ courses = [], onApply }
               onClick={() => {
                 setTempStatus("");
                 setTempCourse("");
-                setTempDate("");
                 setShowFilter(false);
               }}
               className="px-4 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-500"

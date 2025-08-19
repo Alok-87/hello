@@ -1,53 +1,128 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store";
 import { getAllOrders } from "../../../redux/slices/order";
-import { FaUser } from "react-icons/fa";
+import { FaSearch, FaUser } from "react-icons/fa";
 import { useNavigate } from "react-router";
 import FilterDropdown from "../components/FilterDropdown";
+import Pagination from "../../../utils/Pagination";
 
 const AllOrders = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { orders, loading, error } = useSelector(
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit] = useState(3); // fixed page size
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState<{ paymentStatus?: string; courseType?: string }>({});
+
+  const { orders, loading, error, pagination } = useSelector(
     (state: RootState) => state.order
   );
 
-  console.log("order",orders)
+  // ✅ Fetch Orders (with pagination + filters + search)
+  const fetchOrders = (
+    page = currentPage,
+    appliedFilters = filters,
+    appliedSearch = searchTerm
+  ) => {
+    setCurrentPage(page);
+
+    const query = new URLSearchParams({
+      ...appliedFilters,
+      search: appliedSearch,
+      page: String(page),
+      limit: String(limit),
+    }).toString();
+
+    dispatch(getAllOrders(query));
+  };
 
   useEffect(() => {
-    dispatch(getAllOrders());
-  }, [dispatch]);
+    fetchOrders(1, filters, searchTerm); // ✅ always load from page 1 initially
+  }, []);
 
+  // ✅ Apply Filters → Reset to page 1
+  const handleApplyFilters = (appliedFilters: { paymentStatus?: string; courseType?: string }) => {
+    const validFilters = Object.fromEntries(
+      Object.entries(appliedFilters).filter(([, value]) => value)
+    );
+    setFilters(validFilters);
+    setCurrentPage(1);
+    fetchOrders(1, validFilters, searchTerm);
+  };
+
+  // ✅ Search → Reset to page 1
+  const handleSearch = () => {
+    setCurrentPage(1);
+    fetchOrders(1, filters, searchTerm);
+  };
+
+  // ✅ Reload → Clear filters + search
+  const handleReload = () => {
+    setSearchTerm("");
+    setFilters({});
+    setCurrentPage(1);
+    fetchOrders(1, {}, "");
+  };
+
+  // ✅ Navigate to Order Details
   const clickHandler = (id: string) => {
     navigate(`/order/${id}`);
   };
 
-   const handleApplyFilters = (filters: { status?: string; course?: string; date?: string }) => {
-    // Build query string
-    const query = new URLSearchParams(filters as Record<string, string>).toString();
-    console.log(query)
-    // dispatch(getAllAnnouncement(query)); // getAllAnnouncement should accept query string
-  };
-
-
   return (
     <div className="p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-          Users
+          Orders
         </h1>
-        <div className="flex gap-2">
-          <FilterDropdown  onApply={handleApplyFilters}/>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
+          {/* ✅ Search Input */}
+          <div className="flex items-center border rounded-lg overflow-hidden w-full max-w-md">
+            <input
+              type="text"
+              placeholder="Search - Student name"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="px-3 py-2 flex-1 min-w-0 outline-none dark:bg-gray-800 dark:text-white"
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            />
+            <button
+              onClick={handleSearch}
+              className="px-3 py-3 dark:text-white"
+            >
+              <FaSearch />
+            </button>
+          </div>
+
+          <FilterDropdown onApply={handleApplyFilters} />
         </div>
       </div>
 
+      {/* Loading & Error States */}
       {loading && (
-        <p className="text-gray-700 dark:text-gray-200">Loading users...</p>
+        <p className="text-gray-700 dark:text-gray-200">Loading orders...</p>
       )}
       {error && <p className="text-red-500">{error}</p>}
 
-      {!loading && !error && (
+      {/* No Orders Found */}
+      {!loading && !error && orders.length === 0 && (
+        <div className="flex flex-col items-center justify-center">
+          <p className="text-gray-500 mb-4">No Orders found.</p>
+          <button
+            onClick={handleReload}
+            className="px-4 py-2 bg-black text-white dark:bg-gray-300 dark:text-gray-700 rounded-lg shadow transition"
+          >
+            Reload
+          </button>
+        </div>
+      )}
+
+      {/* Orders Table */}
+      {!loading && !error && orders.length > 0 && (
         <div className="w-full overflow-x-auto border rounded-lg dark:border-gray-700">
           <table className="min-w-full text-left border-collapse">
             <thead className="bg-gray-100 dark:bg-gray-700">
@@ -96,6 +171,15 @@ const AllOrders = () => {
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* ✅ Pagination with filters + search */}
+      {pagination?.total >= 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={pagination.total}
+          onPageChange={(page) => fetchOrders(page, filters, searchTerm)}
+        />
       )}
     </div>
   );

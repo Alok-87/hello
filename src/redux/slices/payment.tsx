@@ -5,12 +5,14 @@ import axios from 'axios';
 // -------- TYPES --------
 export interface Payment {
   _id: string;
-  currency: string; // e.g., INR
-  status: string; // e.g., completed
-  order: string; // populated later if needed
+  currency: string;
+  status: string;
+  order: {
+    paymentId: string
+  };
   transactionId: string;
   amount: number;
-  method: string; // e.g., razorpay
+  method: string;
   paidAt: string;
   __v?: number;
 }
@@ -21,9 +23,16 @@ export interface Course {
   subtitle: string;
 }
 
+export interface Pagination {
+  total: number;
+  page: number;
+  limit: number;
+}
+
 interface PaymentState {
   payments: Payment[];
   payment: Payment | null;
+  pagination: Pagination; // 👈 added
   loading: boolean;
   error: string | null;
   success: boolean;
@@ -36,6 +45,7 @@ const initialState: PaymentState = {
   success: false,
   payments: [],
   payment: null,
+  pagination: { total: 0, page: 1, limit: 10 },
 };
 
 // Utility to handle Axios errors
@@ -48,17 +58,18 @@ const handleAxiosError = (err: unknown, defaultMsg: string) => {
 
 // -------- ASYNC THUNKS --------
 
-// Get all payments
+// Get all payments (with pagination + query)
 export const getAllPayments = createAsyncThunk<
-  Payment[], // Returned data
-  void,      // Argument type
-  { rejectValue: string } // Rejected value type
+  { data: Payment[]; pagination: Pagination }, // return type
+  string | undefined,                           // arg: query string
+  { rejectValue: string }
 >(
   'payments/getAll',
-  async (_, { rejectWithValue }) => {
+  async (query, { rejectWithValue }) => {
     try {
-      const res = await axiosInstance.get<{ data: Payment[] }>('/api/payments');
-      return res.data.data;
+      const url = query ? `/api/payments?${query}` : `/api/payments`;
+      const res = await axiosInstance.get<{ data: Payment[]; pagination: Pagination }>(url);
+      return res.data;
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Failed to fetch payments'));
     }
@@ -96,7 +107,8 @@ const paymentSlice = createSlice({
       })
       .addCase(getAllPayments.fulfilled, (state, action) => {
         state.loading = false;
-        state.payments = action.payload;
+        state.payments = action.payload.data;
+        state.pagination = action.payload.pagination; // 👈 store pagination
       })
       .addCase(getAllPayments.rejected, (state, action) => {
         state.loading = false;

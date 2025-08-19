@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import axiosInstance from '../../utils/axiosInstance';
-import toast from 'react-hot-toast';
 import axios from 'axios';
 
 // Types
@@ -116,7 +115,6 @@ export const deleteClass = createAsyncThunk<string, string, { rejectValue: strin
   async (id, { rejectWithValue }) => {
     try {
       await axiosInstance.delete(`/api/schedules/${id}`);
-      toast.success('Class deleted successfully');
       return id;
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Failed to delete class'));

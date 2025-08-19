@@ -21,7 +21,7 @@ const SignInForm: React.FC = () => {
 const handleSubmit = async (values: { email: string; password: string }) => {
   const resultAction = await dispatch(login(values));
   if (login.fulfilled.match(resultAction)) {
-    window.location.href = '/'; // ✅ force reload and go to dashboard
+    window.location.href = '/';
   }
 };
 

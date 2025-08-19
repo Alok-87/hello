@@ -27,6 +27,13 @@ export interface MediaState {
   success: boolean;
   mediaList: MediaItem[];
   currentMedia: MediaItem | null;
+  pagination: Pagination;
+}
+
+interface Pagination {
+  total: number;
+  page: number;
+  limit: number;
 }
 
 const initialState: MediaState = {
@@ -35,6 +42,7 @@ const initialState: MediaState = {
   success: false,
   mediaList: [],
   currentMedia: null,
+  pagination: { total: 0, page: 1, limit: 10 },
 };
 
 // Error handler
@@ -60,13 +68,26 @@ export const uploadMedia = createAsyncThunk<string, MediaPayload, { rejectValue:
   }
 );
 
-// Get All Media
-export const getAllMedia = createAsyncThunk<MediaItem[], void, { rejectValue: string }>(
+// Get All Media (with pagination)
+export const getAllMedia = createAsyncThunk<
+  { data: MediaItem[]; pagination: Pagination },
+  string | undefined,
+  { rejectValue: string }
+>(
   'media/getAll',
-  async (_, { rejectWithValue }) => {
+  async (query, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get('/api/media');
-      return response.data.data as MediaItem[];
+      const url = query ? `/api/media?${query}` : `/api/media`;
+
+      const response = await axiosInstance.get<{
+        data: MediaItem[];
+        pagination: Pagination;
+      }>(url);
+
+      return {
+        data: response.data.data,
+        pagination: response.data.pagination,
+      };
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Failed to fetch media'));
     }
@@ -103,7 +124,12 @@ export const deleteMedia = createAsyncThunk<string, string, { rejectValue: strin
 export const mediaSlice = createSlice({
   name: 'media',
   initialState,
-  reducers: {},
+  reducers: {
+    resetState: (state) => {
+      state.success = false;
+      state.error = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       // Upload
@@ -129,7 +155,8 @@ export const mediaSlice = createSlice({
       })
       .addCase(getAllMedia.fulfilled, (state, action) => {
         state.loading = false;
-        state.mediaList = action.payload;
+        state.mediaList = action.payload.data;
+        state.pagination = action.payload.pagination;
       })
       .addCase(getAllMedia.rejected, (state, action) => {
         state.loading = false;
@@ -169,4 +196,5 @@ export const mediaSlice = createSlice({
   },
 });
 
+export const { resetState } = mediaSlice.actions;
 export default mediaSlice.reducer;

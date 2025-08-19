@@ -7,7 +7,6 @@ import {
   FaTable,
   FaTh,
 } from "react-icons/fa";
-import FilterDropdown from "../components/FilterDropdown";
 
 export interface Inquiry {
   _id: string;
@@ -15,7 +14,10 @@ export interface Inquiry {
   name: string;
   phone: number;
   email: string;
-  courseInterest: string;
+  courseInterest: {
+  _id: string;
+  title: string;
+};
   message: string;
   createdAt: string;
 }
@@ -25,12 +27,8 @@ interface InquiryListProps {
 }
 
 
-const handleApplyFilters = (filters: { status?: string; course?: string; date?: string }) => {
-  // Build query string
-  const query = new URLSearchParams(filters as Record<string, string>).toString();
-  console.log(query)
-  // dispatch(getAllAnnouncement(query)); // getAllAnnouncement should accept query string
-};
+
+
 
 
 const InquiriesList: React.FC<InquiryListProps> = ({ inquiries }) => {
@@ -54,6 +52,8 @@ const InquiriesList: React.FC<InquiryListProps> = ({ inquiries }) => {
     setInquiryList(updated);
   };
 
+
+
   return (
     <div className="space-y-6">
       {/* View controls */}
@@ -64,8 +64,8 @@ const InquiriesList: React.FC<InquiryListProps> = ({ inquiries }) => {
           <button
             onClick={() => setViewMode("card")}
             className={`p-2 rounded-md ${viewMode === "card"
-                ? "bg-brand-500 text-white"
-                : "bg-gray-200 dark:bg-gray-700 dark:text-white"
+              ? "bg-brand-500 text-white"
+              : "bg-gray-200 dark:bg-gray-700 dark:text-white"
               }`}
             title="Card View"
           >
@@ -74,17 +74,14 @@ const InquiriesList: React.FC<InquiryListProps> = ({ inquiries }) => {
           <button
             onClick={() => setViewMode("table")}
             className={`p-2 rounded-md ${viewMode === "table"
-                ? "bg-brand-500 text-white"
-                : "bg-gray-200 dark:bg-gray-700 dark:text-white"
+              ? "bg-brand-500 text-white"
+              : "bg-gray-200 dark:bg-gray-700 dark:text-white"
               }`}
             title="Table View"
           >
             <FaTable />
           </button>
         </div>
-
-        {/* Right side: filter dropdown */}
-        <FilterDropdown onApply={handleApplyFilters} />
       </div>
 
       {/* Card View */}
@@ -130,7 +127,7 @@ const InquiriesList: React.FC<InquiryListProps> = ({ inquiries }) => {
                   <div className="flex items-center gap-2">
                     <FaBook className="text-brand-500" />
                     <span className="font-medium">Course:</span>{" "}
-                    {inquiry.courseInterest}
+                    {inquiry.courseInterest.title}
                   </div>
                   <div>
                     <span className="font-medium">Message:</span>{" "}
@@ -196,7 +193,7 @@ const InquiriesList: React.FC<InquiryListProps> = ({ inquiries }) => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
-                      {inquiry.courseInterest}
+                      {inquiry.courseInterest.title}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-300 line-clamp-2 max-w-xs">
                       {inquiry.message}

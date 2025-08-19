@@ -21,6 +21,7 @@ export interface AuthState {
   token: string | null;
   user: User | null;
   isLogin: boolean;
+  isStudentLogin :boolean;
 }
 
 const initialState: AuthState = {
@@ -30,7 +31,8 @@ const initialState: AuthState = {
   error: null,
   token: null,
   user: null,
-  isLogin: false
+  isLogin: false,
+  isStudentLogin :false,
 };
 
 // ✅ Reusable error handler

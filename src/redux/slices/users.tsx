@@ -24,6 +24,13 @@ interface UserState {
   loading: boolean;
   error: string | null;
   success: boolean;
+  pagination:Pagination
+}
+
+interface Pagination {
+  total: number;   
+  page: number;   
+  limit: number;   
 }
 
 // -------- INITIAL STATE --------
@@ -33,6 +40,7 @@ const initialState: UserState = {
   loading: false,
   error: null,
   success: false,
+  pagination: { total: 0, page: 1, limit: 10 },
 };
 
 // -------- ERROR HANDLER --------
@@ -52,20 +60,22 @@ export const createUser = createAsyncThunk<User, UserPayload, { rejectValue: str
   }
 );
 
-export const getAllUsers = createAsyncThunk<User[], string | undefined, { rejectValue: string }>(
-  'user/getAll',
-  async (query, { rejectWithValue }) => {
-    try {
-      const { data } = await axiosInstance.get<{ data: User[] }>(
-        `/api/users${query ? `?${query}` : ''}`
-      );
-      console.log("Hello",data)
-      return data.data;
-    } catch (err) {
-      return rejectWithValue(handleAxiosError(err, 'Fetch failed'));
-    }
+// users.ts (slice)
+export const getAllUsers = createAsyncThunk<
+  { data: User[]; pagination: Pagination },  // response type
+  string | undefined,                        // query string
+  { rejectValue: string }
+>("user/getAllUsers", async (query, { rejectWithValue }) => {
+  try {
+    const url = query ? `/api/users?${query}` : "/api/users";
+    const response = await axiosInstance.get(url);
+    return response.data;
+  } catch (err: unknown) {
+    const msg = handleAxiosError(err, "Failed to fetch users");
+    return rejectWithValue(msg);
   }
-);
+});
+
 
 export const getUserById = createAsyncThunk<User, string, { rejectValue: string }>(
   'user/getById',
@@ -135,7 +145,8 @@ const userSlice = createSlice({
       .addCase(getAllUsers.pending, pending)
       .addCase(getAllUsers.fulfilled, (state, action) => {
         state.loading = false;
-        state.users = action.payload;
+        state.users = action.payload.data;
+        state.pagination = action.payload.pagination;
       })
       .addCase(getAllUsers.rejected, rejected)
 

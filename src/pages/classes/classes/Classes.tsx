@@ -15,6 +15,7 @@ import {
 import clsx from 'clsx';
 import { format, startOfWeek, addDays, isSameDay, isSameMonth, addWeeks, subWeeks, startOfMonth, endOfMonth, endOfWeek, eachDayOfInterval } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 
 
@@ -87,6 +88,7 @@ const Classes: React.FC = () => {
     const resultAction = await dispatch(deleteClass(clsId));
 
     if (deleteClass.fulfilled.match(resultAction)) {
+      toast.success("Class Schedule Delete Successfully")
       dispatch(getAllClasses());
     } else {
       console.error('Failed to delete class:', resultAction.payload);

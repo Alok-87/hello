@@ -38,15 +38,15 @@ export default function Home() {
         </div>
 
          <div className="col-span-12 xl:col-span-5">
-          {/*<MonthlyTarget /> */} <AdmissionInquiries/>
+          {/*<MonthlyTarget /> */} <AnnouncementSection/> 
         </div> 
 
         <div className="col-span-12">
           {/* {/* <StatisticsChart />  */} <Classes/>
         </div>
 
-        <div className="col-span-12 xl:col-span-5">
-          {/* <DemographicCard /> */} <AnnouncementSection/>
+        <div className="col-span-12 ">
+          {/* <DemographicCard /> */} <AdmissionInquiries/>
         </div>
 
         {/* <div className="col-span-12 xl:col-span-7">

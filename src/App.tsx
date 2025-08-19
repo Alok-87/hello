@@ -33,6 +33,8 @@ import AllOrders from "./pages/orders/allOrders/AllOrders";
 import OrderDetail from "./pages/orders/order/OrderDetail";
 import AllPayments from "./pages/payments/AllPayments/AllPayments";
 import PaymentDetail from "./pages/payments/Payment/PaymentDetail";
+import Loader from "./utils/Loader";
+import Verifyotp from "./pages/AuthPages/Verifyotp";
 
 export default function App() {
   const { isLogin, loading } = useSelector((state: RootState) => state.auth);
@@ -42,7 +44,7 @@ export default function App() {
     dispatch(gotme())
   }, [dispatch]);
 
-  if (loading) return null;
+  if (loading) return <Loader/>;
 
   return (
     <Router>
@@ -52,6 +54,10 @@ export default function App() {
         <Route
           path="/signin"
           element={isLogin ? <Navigate to="/" /> : <SignIn />}
+        />
+        <Route
+          path="/verifyopt"
+          element={  <Verifyotp />}
         />
         <Route
           path="/signup"

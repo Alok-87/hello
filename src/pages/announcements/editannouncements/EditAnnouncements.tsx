@@ -5,6 +5,7 @@ import { AppDispatch, RootState } from "../../../redux/store";
 import { getAnnouncementById, updateAnnouncement } from "../../../redux/slices/announcement";
 import AnnouncementForm from "../components/AnnouncementForm";
 import { AnnouncementFormValues } from "../type";
+import toast from "react-hot-toast";
 
 const EditAnnouncements = () => {
     const dispatch = useDispatch<AppDispatch>();
@@ -24,6 +25,7 @@ const EditAnnouncements = () => {
     const handleSubmit = async (values: AnnouncementFormValues) => {
         const result = await dispatch(updateAnnouncement({ id: id!, formData: values }));
         if (updateAnnouncement.fulfilled.match(result)) {
+            toast.success("Announcement Edit Successfully")
             navigate('/announcements');
         }
     };

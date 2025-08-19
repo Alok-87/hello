@@ -5,6 +5,7 @@ import ScheduleClassForm from '../component/ScheduleClassForm';
 import { ClassesFormValues } from '../type';
 import { AppDispatch, RootState } from '../../../redux/store';
 import { fetchClassById, updateClass } from '../../../redux/slices/liveClass';
+import toast from 'react-hot-toast';
 
 const EditClass = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -41,6 +42,7 @@ const EditClass = () => {
       updateClass({ classId: id!, updatedData: values })
     );
     if (updateClass.fulfilled.match(result)) {
+      toast.success("Class Schedule Edit Successfully")
       navigate('/live-classes/calendar');
     }
   };

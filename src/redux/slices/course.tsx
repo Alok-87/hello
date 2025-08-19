@@ -2,7 +2,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import axios from 'axios';
 import axiosInstance from '../../utils/axiosInstance';
-import toast from 'react-hot-toast';
 
 // Helper to handle Axios errors
 const handleAxiosError = (err: unknown, defaultMsg: string) => {
@@ -167,12 +166,19 @@ interface Course {
     __v: number;
 }
 
+interface Pagination {
+  totalPages: number;   
+  page: number;    
+  limit: number;   
+}
+
 interface CourseState {
   loading: boolean;
   error: string | null;
   success: boolean;
   courses: Course[];
   course: Course | null;
+  pagination: Pagination;  
 }
 
 const initialState: CourseState = {
@@ -181,6 +187,7 @@ const initialState: CourseState = {
   success: false,
   courses: [],
   course: null,
+  pagination: { totalPages: 0, page: 1, limit: 10 },
 };
 
 // Async thunks
@@ -189,7 +196,6 @@ export const createCourse = createAsyncThunk(
   async (courseData: CoursePayload, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post('/api/courses', courseData);
-      toast.success('Course created successfully');
       return response.data;
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Course creation failed'));
@@ -199,22 +205,24 @@ export const createCourse = createAsyncThunk(
 
 export const getAllCourses = createAsyncThunk(
   'course/getAllCourses',
-  async (_, { rejectWithValue }) => {
+  async (query: string | undefined, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get('/api/courses');
-      return response.data.data;
+      const url = query ? `/api/courses?${query}` : `/api/courses`;
+      const response = await axiosInstance.get(url);
+      return response.data;
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Failed to fetch courses'));
     }
   }
 );
 
+
+
 export const deleteCourse = createAsyncThunk(
   'course/deleteCourse',
   async (id: string, { rejectWithValue }) => {
     try {
       await axiosInstance.delete(`/api/courses/${id}`);
-      toast.success('Course deleted successfully');
       return id; // returning the id to filter state
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Failed to delete course'));
@@ -242,7 +250,6 @@ export const updateCourse = createAsyncThunk(
   ) => {
     try {
       const response = await axiosInstance.put(`/api/courses/${id}`, courseData);
-      toast.success('Course updated successfully');
       return response.data;
     } catch (err: unknown) {
       return rejectWithValue(handleAxiosError(err, 'Course update failed'));
@@ -277,9 +284,10 @@ const courseSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(getAllCourses.fulfilled, (state, action: PayloadAction<Course[]>) => {
+      .addCase(getAllCourses.fulfilled, (state, action) => {
         state.loading = false;
-        state.courses = action.payload;
+        state.courses = action.payload.data;
+        state.pagination = action.payload.pagination; 
       })
       .addCase(getAllCourses.rejected, (state) => {
         state.loading = false;

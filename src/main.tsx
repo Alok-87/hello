@@ -8,14 +8,15 @@ import { AppWrapper } from "./components/common/PageMeta.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { Provider } from "react-redux";
 import {store }from "./redux/store";
-import {Toaster} from 'react-hot-toast'
+import ToastProvider from "./utils/ToastProvider";
+
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
     <AppWrapper>
       <Provider store={store}>
         <App />
-        <Toaster/>
+        <ToastProvider/>
       </Provider>
     </AppWrapper>
   </ThemeProvider>

@@ -2,67 +2,111 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store";
 import { getAllMedia, deleteMedia } from "../../../redux/slices/media";
-import { FaSearch, FaFilter } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
 import { FiTrash2 } from "react-icons/fi";
+import FilterDropdown from "../components/FilterDropdown";
+import toast from 'react-hot-toast';
+import Pagination from "../../../utils/Pagination";
+
 
 const AllMedia = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { mediaList } = useSelector((state: RootState) => state.media);
+  const { mediaList, pagination } = useSelector((state: RootState) => state.media);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit] = useState(5); // fixed
   const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState<{ type?: string }>({});
+
+  const fetchMedia = (page = currentPage, appliedFilters = filters, appliedSearch = searchTerm) => {
+    setCurrentPage(page);
+
+    const query = new URLSearchParams({
+      ...appliedFilters,
+      search: appliedSearch,
+      page: String(page),
+      limit: String(limit),
+    }).toString();
+
+    dispatch(getAllMedia(query));
+  };
 
   useEffect(() => {
-    dispatch(getAllMedia());
-  }, [dispatch]);
+    fetchMedia(1, filters, searchTerm);
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this item?")) {
       const resultAction = await dispatch(deleteMedia(id));
       if (deleteMedia.fulfilled.match(resultAction)) {
+        toast.success("Media Delete Successfully")
         dispatch(getAllMedia());
       }
     }
   };
 
+  const handleApplyFilters = (appliedFilters: { type?: string }) => {
+    const validFilters = Object.fromEntries(
+      Object.entries(appliedFilters).filter(([, value]) => value)
+    );
+    setFilters(validFilters);
+    setCurrentPage(1); // ✅ reset page
+    fetchMedia(1, validFilters, searchTerm);
+  };
+
+  const handleSearch = () => {
+    setCurrentPage(1); // ✅ reset page
+    fetchMedia(1, filters, searchTerm);
+  };
+
+  const handleReload = () => {
+    setFilters({});
+    setSearchTerm("");
+    setCurrentPage(1);
+    fetchMedia(1, {}, "");
+  };
+
+
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <h1 className="text-3xl font-bold mb-8 text-gray-900 dark:text-white">
-        📂 Media Library
-      </h1>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
+          Orders
+        </h1>
 
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col md:flex-row gap-4 mb-8 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl shadow-sm">
-        {/* Search */}
-        <div className="relative flex-grow">
-          <FaSearch className="absolute left-3 top-3 text-gray-400 dark:text-gray-300" />
-          <input
-            type="text"
-            placeholder="Search by tags or name..."
-            className="pl-10 pr-4 py-2 w-full rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-
-        {/* Filter UI only */}
-        <div className="flex items-center gap-2 bg-white dark:bg-gray-900 px-4 py-2 rounded-full border border-gray-300 dark:border-gray-600">
-          <FaFilter className="text-gray-500 dark:text-gray-300" />
-          <select
-            className="bg-transparent text-gray-900 dark:text-white focus:outline-none"
-            onChange={(e) => console.log("Selected type:", e.target.value)}
-          >
-            <option value="all">All Types</option>
-            <option value="image">Images</option>
-            <option value="video">Videos</option>
-            <option value="document">Documents</option>
-          </select>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
+          {/* ✅ Search Input */}
+          <div className="flex items-center border rounded-lg overflow-hidden w-full max-w-md">
+            <input
+              type="text"
+              placeholder="Search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="px-3 py-2 flex-1 min-w-0 outline-none dark:bg-gray-800 dark:text-white"
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            />
+            <button
+              onClick={handleSearch}
+              className="px-3 py-3 dark:text-white "
+            >
+              <FaSearch />
+            </button>
+          </div>
+          <FilterDropdown onApply={handleApplyFilters} />
         </div>
       </div>
 
       {/* Media Grid */}
       {mediaList.length === 0 ? (
-        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-          No media found
+        <div className="flex flex-col items-center justify-center ">
+          <p className="text-gray-500 mb-4">No Media found.</p>
+          <button
+            onClick={handleReload}
+            className="px-4 py-2 bg-black text-white dark:bg-gray-300 dark:text-gray-700 rounded-lg shadow  transition"
+          >
+            Reload
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
@@ -87,11 +131,11 @@ const AllMedia = () => {
 
               {/* Media Preview */}
               <div className="aspect-square bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden">
-                  <img
-                    src={media.url}
-                    alt={media.title}
-                    className="w-full h-full object-cover"
-                  />
+                <img
+                  src={media.url}
+                  alt={media.title}
+                  className="w-full h-full object-cover"
+                />
               </div>
 
               {/* Info */}
@@ -112,6 +156,15 @@ const AllMedia = () => {
           ))}
         </div>
       )}
+
+      {pagination?.total >= 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={pagination.total}
+          onPageChange={(page) => fetchMedia(page, filters, searchTerm)} // ✅ keep search + filters
+        />
+      )}
+
     </div>
   );
 };

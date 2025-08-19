@@ -6,6 +6,7 @@ import { AppDispatch, RootState } from '../../../redux/store';
 import { getUserById, updateUser } from '../../../redux/slices/users';
 import UserForm from '../components/UserFrom';
 import { UserFormValues } from '../type';
+import toast from 'react-hot-toast';
 
 const EditUser = () => {
     const { id } = useParams<{ id: string }>();
@@ -30,6 +31,7 @@ const EditUser = () => {
         if (id) {
             const resultAction = await dispatch(updateUser({ id, formData: values }));
             if (updateUser.fulfilled.match(resultAction)) {
+                toast.success("User Edit Successfully")
                 navigate("/admin/users")
             }
         }

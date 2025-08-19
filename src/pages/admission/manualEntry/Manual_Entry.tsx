@@ -15,6 +15,7 @@ import { AdmissionFormValues } from './types';
 import { AdmissionStatus } from './types';
 import { useNavigate } from 'react-router';
 import CourseDropdown from '../components/CourseDropdown';
+import toast from 'react-hot-toast';
 
 
 const AdmissionForm: React.FC = () => {
@@ -37,11 +38,16 @@ const AdmissionForm: React.FC = () => {
       message: Yup.string(),
       status: Yup.mixed<AdmissionStatus>().oneOf(Object.values(AdmissionStatus)),
     }),
-    onSubmit: (values) => {
-      dispatch(createAdmissionInquiries(values));
-      navigate("/admission/inquiries")
-    },
+    onSubmit: async (values) => {
+      const result = await dispatch(createAdmissionInquiries(values));
+      if (createAdmissionInquiries.fulfilled.match(result)) {
+        toast.success("Inquiry Submit Successfully");
+        navigate("/admission/inquiries");
+      }
+    }
   });
+
+
 
   const LabelWithIcon = ({
     icon: Icon,

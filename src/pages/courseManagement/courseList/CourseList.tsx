@@ -2,35 +2,78 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../redux/store';
 import { getAllCourses, deleteCourse } from '../../../redux/slices/course';
-import FilterSidebar from './components/FilterSidebar';
+import FilterDropdown from './components/FilterDropdown';
 import { TbPencil, TbTrash } from 'react-icons/tb';
+import { FaSearch } from 'react-icons/fa';
 import { useNavigate } from 'react-router';
-import { FiFilter } from 'react-icons/fi';
+import toast from 'react-hot-toast';
+import Pagination from '../../../utils/Pagination';
+import { IoReload } from "react-icons/io5";
 
 const CourseList = () => {
-    const [showFilter, setShowFilter] = useState(false);
     const navigate = useNavigate();
-
     const dispatch = useDispatch<AppDispatch>();
-    const { courses, loading } = useSelector((state: RootState) => state.course);
+    const { courses, loading, pagination } = useSelector(
+        (state: RootState) => state.course
+    );
 
+    const [currentPage, setCurrentPage] = useState(1);
+    const [limit] = useState(10);
+    const [filters, setFilters] = useState<{ category?: string; mode?: string }>({});
+    const [searchTerm, setSearchTerm] = useState(""); // ✅ search state
 
-    useEffect(() => {
-        dispatch(getAllCourses());
-    }, [dispatch]);
+    // ✅ Fetch courses with filters + pagination + search
+    const fetchCourses = (page = currentPage, appliedFilters = filters, appliedSearch = searchTerm) => {
+        setCurrentPage(page);
 
-    const toggleFilter = () => {
-        setShowFilter(!showFilter);
+        const query = new URLSearchParams({
+            ...appliedFilters,
+            search: appliedSearch,
+            page: String(page),
+            limit: String(limit),
+        }).toString();
+
+        dispatch(getAllCourses(query));
     };
 
+    useEffect(() => {
+        fetchCourses(1, filters, searchTerm); // ✅ always start fresh
+    }, []);
+
+
     const handleDelete = async (id: string) => {
-        const confirmDelete = window.confirm("Are you sure you want to delete this course?");
+        const confirmDelete = window.confirm(
+            'Are you sure you want to delete this course?'
+        );
         if (confirmDelete) {
             const resultAction = await dispatch(deleteCourse(id));
             if (deleteCourse.fulfilled.match(resultAction)) {
-                dispatch(getAllCourses()); // ✅ Refresh the course list
+                toast.success('Course deleted successfully');
+                fetchCourses(currentPage);
             }
         }
+    };
+
+    const handleApplyFilters = (appliedFilters: { category?: string; mode?: string }) => {
+        const validFilters = Object.fromEntries(
+            Object.entries(appliedFilters).filter(([, value]) => value)
+        );
+
+        setFilters(validFilters);
+        setCurrentPage(1); // ✅ Reset to first page when filters change
+        fetchCourses(1, validFilters, searchTerm);
+    };
+
+    const handleSearch = () => {
+        setCurrentPage(1); // ✅ Reset to first page when search changes
+        fetchCourses(1, filters, searchTerm);
+    };
+
+    const handleReload = () => {
+        setFilters({});
+        setSearchTerm("");
+        setCurrentPage(1);
+        fetchCourses(1, {}, "");
     };
 
 
@@ -38,40 +81,31 @@ const CourseList = () => {
         <div className="container mx-auto px-4 py-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Courses</h1>
+                <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
+                    Courses
+                </h1>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
-                    {/* Filter Button */}
-                    <button
-                        onClick={toggleFilter}
-                        className="px-4 py-2 flex items-center gap-2 bg-gray-200 dark:bg-gray-700 dark:text-white rounded-md hover:bg-gray-300 dark:hover:bg-gray-600"
-                    >
-                        <FiFilter className="text-lg" />
-                        Filter
-                    </button>
-
-                    {/* Search Input */}
-                    <div className="relative w-full sm:w-auto">
+                    {/* ✅ Search Input */}
+                    <div className="flex items-center border rounded-lg overflow-hidden w-full max-w-md">
                         <input
                             type="text"
-                            placeholder="Search"
-                            className="pl-10 pr-4 py-2 border rounded-md w-full sm:w-64 text-gray-800 dark:text-white bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400"
+                            placeholder="Search courses..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="px-3 py-2 flex-1 min-w-0 outline-none dark:bg-gray-800 dark:text-white"
+                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                         />
-                        <svg
-                            className="absolute left-3 top-2.5 h-5 w-5 text-gray-400 dark:text-gray-300"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            xmlns="http://www.w3.org/2000/svg"
+                        <button
+                            onClick={handleSearch}
+                            className="px-3 py-3 dark:text-white"
                         >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                            />
-                        </svg>
+                            <FaSearch />
+                        </button>
                     </div>
+
+
+                    <FilterDropdown onApply={handleApplyFilters} />
                 </div>
             </div>
 
@@ -90,19 +124,31 @@ const CourseList = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={5} className="py-6 text-center text-gray-500 dark:text-gray-400">
-                                    Loading...
+                                <td colSpan={5} className="py-6 text-center">
+                                    Loading ...
                                 </td>
                             </tr>
                         ) : courses.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="py-6 text-center text-gray-500 dark:text-gray-400">
-                                    No courses found!
+                                <td colSpan={5} className="py-6 text-center">
+                                    <div className="flex flex-col items-center gap-3">
+                                        <span className="text-gray-600 dark:text-gray-300">No courses found!</span>
+                                        <button
+                                            onClick={handleReload}
+                                            className="flex items-center gap-2 px-3 py-1 rounded-lg bg-black text-white  dark:text-gray-700 dark:bg-gray-200 dark:text-black dark:hover:bg-gray-300 transition-colors">
+                                            <IoReload className="text-sm" />
+                                            Reload
+                                        </button>
+                                    </div>
                                 </td>
+
                             </tr>
                         ) : (
                             courses.map((course) => (
-                                <tr key={course._id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700">
+                                <tr
+                                    key={course._id}
+                                    className="border-b hover:bg-gray-50 dark:hover:bg-gray-800"
+                                >
                                     <td className="py-3 px-4">
                                         <img
                                             src={course.bannerImageUrl}
@@ -134,14 +180,17 @@ const CourseList = () => {
                 </table>
             </div>
 
-            {/* Filter Sidebar */}
-            <FilterSidebar
-                isOpen={showFilter}
-                onClose={() => setShowFilter(false)}
-                onApplyFilters={(filters) => console.log('Applied filters:', filters)}
-            />
-        </div>
+            {/* ✅ Pagination with filters + search */}
+            {
+                pagination.totalPages >= 1 &&
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={pagination.totalPages}
+                    onPageChange={(page) => fetchCourses(page, filters, searchTerm)} // ✅ keep filters + search
+                />
+            }
 
+        </div>
     );
 };
 

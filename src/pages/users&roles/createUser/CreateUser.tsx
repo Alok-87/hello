@@ -5,6 +5,7 @@ import { UserFormValues } from '../type';
 import { AppDispatch } from '../../../redux/store';
 import { createUser } from '../../../redux/slices/users';
 import { useNavigate } from 'react-router';
+import toast from 'react-hot-toast';
 
 const defaultValues: UserFormValues = {
   name: '',
@@ -19,6 +20,7 @@ const CreateUser = () => {
   const handleCreate = async (values: UserFormValues) => {
     const resultAction = await dispatch(createUser(values));
     if (createUser.fulfilled.match(resultAction)) {
+      toast.success("User Create Successfully")
       navigate("/admin/users")
     }
   };

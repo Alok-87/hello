@@ -18,6 +18,7 @@ import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../../redux/store';
 import { createCourse } from '../../../redux/slices/course';
 import { useNavigate } from 'react-router';
+import toast from 'react-hot-toast';
 
 const CreateCourseForm = () => {
   const initialValues: CourseFormValues = {
@@ -99,6 +100,7 @@ const CreateCourseForm = () => {
     onSubmit: async (values) => {
       const result = await dispatch(createCourse(values));
       if (createCourse.fulfilled.match(result)) {
+        toast.success("Create Course Successfully")
         navigate("/course/list")
       }
     },

@@ -4,6 +4,7 @@ import ScheduleClassForm from '../component/ScheduleClassForm';
 import { ClassesFormValues } from '../type';
 import { createClass } from '../../../redux/slices/liveClass';
 import { AppDispatch } from '../../../redux/store';
+import toast from 'react-hot-toast';
 
 const CreateClass = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -22,6 +23,7 @@ const CreateClass = () => {
   const handleSubmit = async (values: ClassesFormValues) => {
     const result = await dispatch(createClass(values));
     if (createClass.fulfilled.match(result)) {
+      toast.success("Class Schedule Successfully")
       navigate('/live-classes/calendar');
     }
   };

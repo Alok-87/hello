@@ -179,6 +179,8 @@ import { AppDispatch } from '../../../redux/store';
 import { uploadMedia } from '../../../redux/slices/media';
 import { MediaFormValues } from './types'; // Adjust path as needed
 import { useNavigate } from 'react-router';
+import toast from 'react-hot-toast';
+
 
 const MediaUpload = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -222,6 +224,7 @@ const MediaUpload = () => {
 
         const response = await dispatch(uploadMedia(values))
         if(uploadMedia.fulfilled.match(response)){
+          toast.success("Media Upload Successfully");
           navigate("/allmedia")
         }
       } finally {

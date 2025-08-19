@@ -6,19 +6,41 @@ import { FiEdit, FiTrash2 } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router';
 import FilterDropdown from "../components/FilterDropdown";
+import toast from 'react-hot-toast';
+import Pagination from '../../../utils/Pagination';
 
 const Announcements = () => {
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
-    const { announcements, error } = useSelector(
+    const [currentPage, setCurrentPage] = useState(1);
+    const [limit] = useState(10); // fixed
+    const { announcements, error, pagination } = useSelector(
         (state: RootState) => state.announcement
     );
 
+    const [filters, setFilters] = useState<{ date?: string }>({});
     const [expandedIds, setExpandedIds] = useState<string[]>([]);
 
+    const fetchAnnouncement = (page = 1, appliedFilters = filters) => {
+        setCurrentPage(page);
+
+        const validFilters = Object.fromEntries(
+            Object.entries(appliedFilters).filter(([, value]) => value)
+        );
+
+        const query = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+            ...validFilters,
+        }).toString();
+
+        dispatch(getAllAnnouncement(query));
+    };
+
+    // ✅ Initial fetch
     useEffect(() => {
-        dispatch(getAllAnnouncement());
-    }, [dispatch]);
+        fetchAnnouncement(currentPage, filters);
+    }, []);
 
     const toggleExpand = (id: string) => {
         setExpandedIds((prev) =>
@@ -31,6 +53,7 @@ const Announcements = () => {
         if (confirmDelete) {
             const resultAction = await dispatch(deleteAnnouncement(id));
             if (deleteAnnouncement.fulfilled.match(resultAction)) {
+                toast.success("Announcement Delete Successfully")
                 dispatch(getAllAnnouncement());
             }
         }
@@ -42,11 +65,10 @@ const Announcements = () => {
 
 
 
-    const handleApplyFilters = (filters: { status?: string; course?: string; date?: string }) => {
-        // Build query string
-        const query = new URLSearchParams(filters as Record<string, string>).toString();
-        console.log(query)
-        // dispatch(getAllAnnouncement(query)); // getAllAnnouncement should accept query string
+
+    const handleApplyFilters = (newFilters: { date?: string }) => {
+        setFilters(newFilters);
+        fetchAnnouncement(currentPage, newFilters); // keep same page
     };
 
 
@@ -106,8 +128,8 @@ const Announcements = () => {
 
     return (
         <div className="max-w-6xl mx-auto py-4 sm:py-8 px-2 sm:px-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 sm:mb-6">
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">📢 Announcements</h1>
+            <div className="flex justify-between items-center mb-6">
+                <h1 className="text-2xl font-bold">📢 Announcements</h1>
                 <FilterDropdown onApply={handleApplyFilters} />
             </div>
 
@@ -186,6 +208,13 @@ const Announcements = () => {
                     )}
                 </div>
             </div>
+            {pagination?.total >= 1 && (
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={pagination.total}
+                    onPageChange={(page) => fetchAnnouncement(page)} // keeps filters applied
+                />
+            )}
         </div>
     );
 };

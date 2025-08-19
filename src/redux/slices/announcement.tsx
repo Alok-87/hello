@@ -2,7 +2,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import axios from 'axios';
 import axiosInstance from '../../utils/axiosInstance';
-import toast from 'react-hot-toast';
 
 interface AnnouncementPayload {
   title: string;
@@ -22,7 +21,16 @@ interface AnnouncementState {
   success: boolean;
   announcements: Announcement[];
   announcement?: Announcement | null;
+  pagination : Pagination;
 }
+
+
+interface Pagination {
+  total: number;   
+  page: number;   
+  limit: number;   
+}
+
 
 const initialState: AnnouncementState = {
   loading: false,
@@ -30,6 +38,7 @@ const initialState: AnnouncementState = {
   success: false,
   announcements: [],
   announcement: null,
+  pagination: { total: 0, page: 1, limit: 10 },
 };
 
 const handleAxiosError = (err: unknown, defaultMsg: string) => {
@@ -47,30 +56,32 @@ export const createAnnouncement = createAsyncThunk<
 >('announcement/createAnnouncement', async (formData, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.post('/api/announcements', formData);
-    toast.success('Announcement created successfully');
     return response.data.data;
   } catch (err: unknown) {
     const msg = handleAxiosError(err, 'Announcement creation failed');
-    toast.error(msg);
     return rejectWithValue(msg);
   }
 });
 
 // Get All Announcements
 export const getAllAnnouncement = createAsyncThunk<
-  Announcement[],
-  void,
+  { data: Announcement[]; pagination: Pagination },
+  string | undefined, // query string (e.g. "page=2&limit=10")
   { rejectValue: string }
->('announcement/getAllAnnouncement', async (_, { rejectWithValue }) => {
-  try {
-    const response = await axiosInstance.get('/api/announcements');
-    return response.data.data;
-  } catch (err: unknown) {
-    const msg = handleAxiosError(err, 'Failed to fetch announcements');
-    toast.error(msg);
-    return rejectWithValue(msg);
+>(
+  'announcement/getAllAnnouncement',
+  async (query, { rejectWithValue }) => {
+    try {
+      const url = query ? `/api/announcements?${query}` : `/api/announcements`;
+      const response = await axiosInstance.get(url);
+      return response.data;
+    } catch (err: unknown) {
+      const msg = handleAxiosError(err, 'Failed to fetch announcements');
+      return rejectWithValue(msg);
+    }
   }
-});
+);
+
 
 // Delete Announcement
 export const deleteAnnouncement = createAsyncThunk<
@@ -80,11 +91,9 @@ export const deleteAnnouncement = createAsyncThunk<
 >('announcement/deleteAnnouncement', async (announcementId, { rejectWithValue }) => {
   try {
     await axiosInstance.delete(`/api/announcements/${announcementId}`);
-    toast.success('Announcement deleted successfully');
     return announcementId;
   } catch (err: unknown) {
     const msg = handleAxiosError(err, 'Failed to delete announcement');
-    toast.error(msg);
     return rejectWithValue(msg);
   }
 });
@@ -100,7 +109,6 @@ export const getAnnouncementById = createAsyncThunk<
     return response.data.data;
   } catch (err: unknown) {
     const msg = handleAxiosError(err, 'Failed to fetch announcement');
-    toast.error(msg);
     return rejectWithValue(msg);
   }
 });
@@ -113,11 +121,9 @@ export const updateAnnouncement = createAsyncThunk<
 >('announcement/updateAnnouncement', async ({ id, formData }, { rejectWithValue }) => {
   try {
     const response = await axiosInstance.put(`/api/announcements/${id}`, formData);
-    toast.success('Announcement updated successfully');
     return response.data.data;
   } catch (err: unknown) {
     const msg = handleAxiosError(err, 'Announcement update failed');
-    toast.error(msg);
     return rejectWithValue(msg);
   }
 });
@@ -154,9 +160,10 @@ const announcementSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(getAllAnnouncement.fulfilled, (state, action: PayloadAction<Announcement[]>) => {
+      .addCase(getAllAnnouncement.fulfilled, (state, action) => {
         state.loading = false;
-        state.announcements = action.payload;
+        state.announcements = action.payload.data;
+        state.pagination = action.payload.pagination
       })
       .addCase(getAllAnnouncement.rejected, (state, action) => {
         state.loading = false;
